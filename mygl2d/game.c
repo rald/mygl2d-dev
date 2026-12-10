@@ -34,7 +34,7 @@ static GLuint sweetieAlpha(int index, GLubyte alpha) {
 
 int main(void) {
  
-    if (!glScreen(800, 600, "gl2d - Sweetie-16 Feature Showcase")) {
+    if (!glScreen(SCREEN_WIDTH, SCREEN_HEIGHT, GAME_TITLE)) {
         return 1;
     }
 
