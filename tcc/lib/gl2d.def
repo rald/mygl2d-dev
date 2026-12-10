@@ -9,6 +9,9 @@ glClearScreen
 glFillCircle
 glFillRect
 glLine
+glLoadSprite
+glLoadSpriteset
 glPset
 glRect
 glScreen
+glSprite

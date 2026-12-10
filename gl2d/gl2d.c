@@ -32,6 +32,47 @@ static void gl2dSetupOrtho(int width, int height) {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
+static GLuint gl2dLoadTargaTexture(const char *filename, int *outTexW, int *outTexH) {
+    GLuint texID = 0;
+    GLint texW = 0;
+    GLint texH = 0;
+
+    if (!filename) {
+        return 0;
+    }
+
+    glGenTextures(1, &texID);
+    if (texID == 0) {
+        return 0;
+    }
+
+    glBindTexture(GL_TEXTURE_2D, texID);
+    if (!glfwLoadTexture2D(filename, GLFW_ORIGIN_UL_BIT)) {
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glDeleteTextures(1, &texID);
+        return 0;
+    }
+
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &texW);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &texH);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    if (outTexW) {
+        *outTexW = (int)texW;
+    }
+    if (outTexH) {
+        *outTexH = (int)texH;
+    }
+
+    return texID;
+}
+
 int glScreen(int width, int height, char *title) {
     if (width <= 0 || height <= 0) {
         return 0;
@@ -171,4 +212,116 @@ void glFillCircle(int cx, int cy, int r, GLuint color) {
             glVertex2i(px, py);
         }
     glEnd();
+}
+
+GLuint glLoadSprite(const char *filename,
+                    glImage *sprite,
+                    int width,
+                    int height) {
+    int texW = 0;
+    int texH = 0;
+    GLuint texID;
+
+    if (!filename || !sprite) {
+        return 0;
+    }
+
+    texID = gl2dLoadTargaTexture(filename, &texW, &texH);
+    if (texID == 0) {
+        return 0;
+    }
+
+    sprite->width     = (width > 0) ? width : texW;
+    sprite->height    = (height > 0) ? height : texH;
+    sprite->u_off     = 0.0f;
+    sprite->v_off     = 0.0f;
+    sprite->u_width   = (texW > 0) ? ((float)sprite->width / (float)texW) : 1.0f;
+    sprite->v_height  = (texH > 0) ? ((float)sprite->height / (float)texH) : 1.0f;
+    sprite->textureID = texID;
+
+    return texID;
+}
+
+GLuint glLoadSpriteset(const char *filename,
+                       glImage *sprite,
+                       int width,
+                       int height,
+                       int numframes,
+                       const unsigned int *texcoords) {
+    int texW = 0;
+    int texH = 0;
+    GLuint texID;
+    int i;
+
+    if (!filename || !sprite || !texcoords || numframes <= 0) {
+        return 0;
+    }
+
+    texID = gl2dLoadTargaTexture(filename, &texW, &texH);
+    if (texID == 0 || texW <= 0 || texH <= 0) {
+        if (texID != 0) {
+            glDeleteTextures(1, &texID);
+        }
+        return 0;
+    }
+
+    for (i = 0; i < numframes; ++i) {
+        unsigned int fx = texcoords[i * 4 + 0];
+        unsigned int fy = texcoords[i * 4 + 1];
+        unsigned int fw = texcoords[i * 4 + 2];
+        unsigned int fh = texcoords[i * 4 + 3];
+
+        sprite[i].width     = (width > 0) ? width : (int)fw;
+        sprite[i].height    = (height > 0) ? height : (int)fh;
+        sprite[i].u_off     = (float)fx / (float)texW;
+        sprite[i].v_off     = (float)fy / (float)texH;
+        sprite[i].u_width   = (float)fw / (float)texW;
+        sprite[i].v_height  = (float)fh / (float)texH;
+        sprite[i].textureID = texID;
+    }
+
+    return texID;
+}
+
+void glSprite(int x, int y, int flipmode, const glImage *spr) {
+    float u0, v0, u1, v1;
+    int x2, y2;
+
+    if (!spr || spr->textureID == 0) {
+        return;
+    }
+
+    u0 = spr->u_off;
+    v0 = spr->v_off;
+    u1 = spr->u_off + spr->u_width;
+    v1 = spr->v_off + spr->v_height;
+
+    if (flipmode & GL2D_FLIP_H) {
+        float tmp = u0;
+        u0 = u1;
+        u1 = tmp;
+    }
+
+    if (flipmode & GL2D_FLIP_V) {
+        float tmp = v0;
+        v0 = v1;
+        v1 = tmp;
+    }
+
+    x2 = x + spr->width;
+    y2 = y + spr->height;
+
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, spr->textureID);
+    glColor4ub(255, 255, 255, 255);
+
+    glBegin(GL_QUADS);
+        glTexCoord2f(u0, v0); glVertex2i(x,  y);
+        glTexCoord2f(u1, v0); glVertex2i(x2, y);
+        glTexCoord2f(u1, v1); glVertex2i(x2, y2);
+        glTexCoord2f(u0, v1); glVertex2i(x,  y2);
+    glEnd();
+
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glDisable(GL_TEXTURE_2D);
 }

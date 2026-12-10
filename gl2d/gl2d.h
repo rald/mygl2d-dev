@@ -12,6 +12,22 @@
 
 #define GL2D_RGB(r, g, b) GL2D_RGBA((r), (g), (b), 255)
 
+typedef enum GL2D_FLIP_MODE {
+    GL2D_FLIP_NONE = 1 << 0,
+    GL2D_FLIP_V    = 1 << 1,
+    GL2D_FLIP_H    = 1 << 2
+} GL2D_FLIP_MODE;
+
+typedef struct glImage {
+    int    width;
+    int    height;
+    float  u_off;
+    float  v_off;
+    float  u_width;
+    float  v_height;
+    GLuint textureID;
+} glImage;
+
 /* Window & frame lifecycle (GLFW 2.7.9) */
 int  glScreen(int width, int height, char *title);
 int  gl2dIsOpen(void);
@@ -26,5 +42,24 @@ void glRect(int x, int y, int w, int h, GLuint color);
 void glFillRect(int x, int y, int w, int h, GLuint color);
 void glCircle(int cx, int cy, int r, GLuint color);
 void glFillCircle(int cx, int cy, int r, GLuint color);
+
+/* Sprite & Targa loading / drawing */
+GLuint glLoadSprite(const char *filename,
+                    glImage *sprite,
+                    int width,
+                    int height);
+
+/*
+ * Initializes a spriteset using Texture Packer UV coordinates (x, y, w, h per frame).
+ * Returns the OpenGL texture ID, or 0 on failure.
+ */
+GLuint glLoadSpriteset(const char *filename,
+                       glImage *sprite,
+                       int width,
+                       int height,
+                       int numframes,
+                       const unsigned int *texcoords);
+
+void glSprite(int x, int y, int flipmode, const glImage *spr);
 
 #endif /* GL2D_H */
