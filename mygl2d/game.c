@@ -43,9 +43,9 @@ int main(void) {
 
 		int s=32;
 		int g=8;
-		glFrect(0,0,16*(s+g)+g,s+g+g,SWEETIE16[15]);
+		glFillRect(0,0,16*(s+g)+g,s+g+g,SWEETIE16[15]);
 		for(int i=0;i<16;i++) {
-			glFrect(i*(s+g)+g,g,s,s,SWEETIE16[i]);
+			glFillRect(i*(s+g)+g,g,s,s,SWEETIE16[i]);
 			glRect(i*(s+g)+g,g,s,s,i==0||i==15?SWEETIE16[13]:SWEETIE16[0]);
 		}
 

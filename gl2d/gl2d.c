@@ -115,7 +115,7 @@ void glRect(int x, int y, int w, int h, GLuint color) {
     glEnd();
 }
 
-void glFrect(int x, int y, int w, int h, GLuint color) {
+void glFillRect(int x, int y, int w, int h, GLuint color) {
     int x2 = x + w;
     int y2 = y + h;
 
@@ -128,7 +128,7 @@ void glFrect(int x, int y, int w, int h, GLuint color) {
     glEnd();
 }
 
-void glCirc(int cx, int cy, int r, GLuint color) {
+void glCircle(int cx, int cy, int r, GLuint color) {
     int i, segments;
     if (r <= 0) {
         glPset(cx, cy, color);
@@ -150,7 +150,7 @@ void glCirc(int cx, int cy, int r, GLuint color) {
     glEnd();
 }
 
-void glFcirc(int cx, int cy, int r, GLuint color) {
+void glFillCircle(int cx, int cy, int r, GLuint color) {
     int i, segments;
     if (r <= 0) {
         glPset(cx, cy, color);

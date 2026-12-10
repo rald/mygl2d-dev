@@ -4,10 +4,10 @@ EXPORTS
 gl2dClose
 gl2dIsOpen
 gl2dSwap
-glCirc
+glCircle
 glClearScreen
-glFcirc
-glFrect
+glFillCircle
+glFillRect
 glLine
 glPset
 glRect

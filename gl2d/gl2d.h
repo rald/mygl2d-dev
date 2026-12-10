@@ -23,8 +23,8 @@ void glClearScreen(GLuint color);
 void glPset(int x, int y, GLuint color);
 void glLine(int x1, int y1, int x2, int y2, GLuint color);
 void glRect(int x, int y, int w, int h, GLuint color);
-void glFrect(int x, int y, int w, int h, GLuint color);
-void glCirc(int cx, int cy, int r, GLuint color);
-void glFcirc(int cx, int cy, int r, GLuint color);
+void glFillRect(int x, int y, int w, int h, GLuint color);
+void glCircle(int cx, int cy, int r, GLuint color);
+void glFillCircle(int cx, int cy, int r, GLuint color);
 
 #endif /* GL2D_H */
