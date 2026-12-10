@@ -50,8 +50,8 @@ GLuint glLoadSprite(const char *filename,
                     int height);
 
 /*
- * Initializes a spriteset using Texture Packer UV coordinates (x, y, w, h per frame).
- * Returns the OpenGL texture ID, or 0 on failure.
+ * Initializes a spriteset using per-frame coordinates (x, y, w, h) inside
+ * a bitmap of size (width x height). Returns the OpenGL texture ID, or 0 on failure.
  */
 GLuint glLoadSpriteset(const char *filename,
                        glImage *sprite,

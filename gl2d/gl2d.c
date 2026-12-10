@@ -250,6 +250,8 @@ GLuint glLoadSpriteset(const char *filename,
                        const unsigned int *texcoords) {
     int texW = 0;
     int texH = 0;
+    float sheetW;
+    float sheetH;
     GLuint texID;
     int i;
 
@@ -258,10 +260,14 @@ GLuint glLoadSpriteset(const char *filename,
     }
 
     texID = gl2dLoadTargaTexture(filename, &texW, &texH);
-    if (texID == 0 || texW <= 0 || texH <= 0) {
-        if (texID != 0) {
-            glDeleteTextures(1, &texID);
-        }
+    if (texID == 0) {
+        return 0;
+    }
+
+    sheetW = (width > 0)  ? (float)width  : (float)texW;
+    sheetH = (height > 0) ? (float)height : (float)texH;
+    if (sheetW <= 0.0f || sheetH <= 0.0f) {
+        glDeleteTextures(1, &texID);
         return 0;
     }
 
@@ -271,12 +277,12 @@ GLuint glLoadSpriteset(const char *filename,
         unsigned int fw = texcoords[i * 4 + 2];
         unsigned int fh = texcoords[i * 4 + 3];
 
-        sprite[i].width     = (width > 0) ? width : (int)fw;
-        sprite[i].height    = (height > 0) ? height : (int)fh;
-        sprite[i].u_off     = (float)fx / (float)texW;
-        sprite[i].v_off     = (float)fy / (float)texH;
-        sprite[i].u_width   = (float)fw / (float)texW;
-        sprite[i].v_height  = (float)fh / (float)texH;
+        sprite[i].width     = (int)fw;
+        sprite[i].height    = (int)fh;
+        sprite[i].u_off     = (float)fx / sheetW;
+        sprite[i].v_off     = (float)fy / sheetH;
+        sprite[i].u_width   = (float)fw / sheetW;
+        sprite[i].v_height  = (float)fh / sheetH;
         sprite[i].textureID = texID;
     }
 

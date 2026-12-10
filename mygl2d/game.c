@@ -5,7 +5,7 @@
 
 #include "uvcoord_sprite.h"
 
-#define GAME_TITLE "Sweetie-16 Palette Test"
+#define GAME_TITLE "MyGL2DTest"
 #define SCREEN_WIDTH 800
 #define SCREEN_HEIGHT 600
 
@@ -44,7 +44,7 @@ int main(void) {
     glImage spriteFrames[SPRITE_NUM_IMAGES];
     GLuint spriteTex = glLoadSpriteset("sprite.tga",
                                        spriteFrames,
-                                       16, 16,
+                                       SPRITE_BITMAP_WIDTH, SPRITE_BITMAP_HEIGHT,
                                        SPRITE_NUM_IMAGES,
                                        sprite_texcoords);
 
