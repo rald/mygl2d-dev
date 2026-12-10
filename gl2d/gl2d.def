@@ -1,0 +1,14 @@
+LIBRARY gl2d.dll
+
+EXPORTS
+gl2dClose
+gl2dIsOpen
+gl2dSwap
+glCirc
+glClearScreen
+glFcirc
+glFrect
+glLine
+glPset
+glRect
+glScreen
