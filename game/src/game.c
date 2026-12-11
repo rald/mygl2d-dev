@@ -1,46 +1,38 @@
 #include <windows.h>
 #include <math.h>
+#include <time.h>
 
 #include <GL/gl2d.h>
 
-#include "uvcoord_sprite.h"
+#include "types.h"
 #include "gameboy-4.h"
 
 #define GAME_TITLE "MyGL2DTest"
 
-#define GAP 2
+#define WIDTH 160
+#define HEIGHT 144
 #define ZOOM_SIZE 4
-#define CELL_SIZE 4
-#define WIDTH 10
-#define HEIGHT 20
 
-#define SCREEN_WIDTH (CELL_SIZE * WIDTH * ZOOM_SIZE)
-#define SCREEN_HEIGHT (CELL_SIZE * HEIGHT * ZOOM_SIZE)
+#define SCREEN_WIDTH (WIDTH * ZOOM_SIZE)
+#define SCREEN_HEIGHT (HEIGHT * ZOOM_SIZE)
+
+void pset(int x,int y,u8 colorIdx) {
+	glFillRect(
+		x*ZOOM_SIZE,
+		y*ZOOM_SIZE,
+		ZOOM_SIZE,
+		ZOOM_SIZE,
+		GAMEBOY4[colorIdx]
+	);
+}
 
 static void setup(void) {
+	srand((unsigned int)time(NULL));
+	glClearScreen(GAMEBOY4[0]);
 }
 
 static void draw(float dt) {
-	glClearScreen(GAMEBOY4[2]);
-	
-	for(int j=0; j<HEIGHT; j++) {
-		for(int i=0; i<WIDTH; i++) {
-			glRect(
-					i*CELL_SIZE*ZOOM_SIZE,
-					j*CELL_SIZE*ZOOM_SIZE,
-					CELL_SIZE*ZOOM_SIZE,
-					CELL_SIZE*ZOOM_SIZE,
-					GAMEBOY4[0]
-			);
-			glFillRect(
-					i*CELL_SIZE*ZOOM_SIZE+GAP,
-					j*CELL_SIZE*ZOOM_SIZE+GAP,
-					CELL_SIZE*ZOOM_SIZE-GAP*2,
-					CELL_SIZE*ZOOM_SIZE-GAP*2,
-					GAMEBOY4[0]
-			);
-		}			
-	}	
+	pset(rand()%WIDTH,rand()%HEIGHT,rand()%4);
 }
 
 int main(void) {
@@ -49,6 +41,7 @@ int main(void) {
 	}
 
 	glfwSwapInterval(1);
+
 	setup();
 
 	double prevTime = glfwGetTime();
