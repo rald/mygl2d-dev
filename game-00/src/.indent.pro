@@ -1,0 +1,12 @@
+-i4
+-ts4
+-ut
+-br
+-brf
+-nsaf
+-nsai
+-nsaw
+-ci2
+-npsl
+-ncs
+-npcs

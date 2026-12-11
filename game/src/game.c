@@ -4,83 +4,43 @@
 #include <GL/gl2d.h>
 
 #include "uvcoord_sprite.h"
-#include "sweetie-16.h"
+#include "gameboy-4.h"
 
 #define GAME_TITLE "MyGL2DTest"
-#define SCREEN_WIDTH 800
-#define SCREEN_HEIGHT 600
 
-static glImage spriteFrames[SPRITE_NUM_IMAGES];
-static GLuint spriteTex = 0;
-static int spriteFrameIndex = 0;
-static float spriteAnimTimer = 0.0f;
-static const float spriteFrameDuration = 0.05f;	/* seconds per frame */
+#define GAP 2
+#define ZOOM_SIZE 4
+#define CELL_SIZE 4
+#define WIDTH 10
+#define HEIGHT 20
 
-static float spriteX = 0.0f;
-static float spriteY = 0.0f;
-static const float spriteSpeed = 240.0f;	/* pixels per second */
+#define SCREEN_WIDTH (CELL_SIZE * WIDTH * ZOOM_SIZE)
+#define SCREEN_HEIGHT (CELL_SIZE * HEIGHT * ZOOM_SIZE)
 
 static void setup(void) {
-	spriteFrameIndex = 0;
-	spriteAnimTimer = 0.0f;
-	spriteX = 0.0f;
-	spriteY = 0.0f;
-	spriteTex = glLoadSpriteset("assets/sprite.tga",
-								spriteFrames,
-								SPRITE_BITMAP_WIDTH, SPRITE_BITMAP_HEIGHT,
-								SPRITE_NUM_IMAGES, sprite_texcoords);
 }
 
 static void draw(float dt) {
-	if(glfwGetKey(GLFW_KEY_LEFT) == GLFW_PRESS) {
-		spriteX -= spriteSpeed * dt;
-	}
-	if(glfwGetKey(GLFW_KEY_RIGHT) == GLFW_PRESS) {
-		spriteX += spriteSpeed * dt;
-	}
-	if(glfwGetKey(GLFW_KEY_UP) == GLFW_PRESS) {
-		spriteY -= spriteSpeed * dt;
-	}
-	if(glfwGetKey(GLFW_KEY_DOWN) == GLFW_PRESS) {
-		spriteY += spriteSpeed * dt;
-	}
-
-	const glImage *currentFrame = &spriteFrames[spriteFrameIndex];
-	float maxX = (float)(SCREEN_WIDTH - currentFrame->width);
-	float maxY = (float)(SCREEN_HEIGHT - currentFrame->height);
-	if(maxX < 0.0f)
-		maxX = 0.0f;
-	if(maxY < 0.0f)
-		maxY = 0.0f;
-
-	if(spriteX < 0.0f)
-		spriteX = 0.0f;
-	if(spriteX > maxX)
-		spriteX = maxX;
-	if(spriteY < 0.0f)
-		spriteY = 0.0f;
-	if(spriteY > maxY)
-		spriteY = maxY;
-
-	glClearScreen(SWEETIE16[0]);
-
-	int s = 32;
-	int g = 8;
-	glFillRect(0, 0, 16 * (s + g) + g, s + g + g, SWEETIE16[15]);
-	for(int i = 0; i < 16; i++) {
-		glFillRect(i * (s + g) + g, g, s, s, SWEETIE16[i]);
-		glRect(i * (s + g) + g, g, s, s, i == 0
-			   || i == 15 ? SWEETIE16[13] : SWEETIE16[0]);
-	}
-
-	glSprite((int)roundf(spriteX), (int)roundf(spriteY), GL2D_FLIP_NONE,
-			 currentFrame);
-
-	spriteAnimTimer += dt;
-	while(spriteAnimTimer >= spriteFrameDuration) {
-		spriteAnimTimer -= spriteFrameDuration;
-		spriteFrameIndex = (spriteFrameIndex + 1) % 4;
-	}
+	glClearScreen(GAMEBOY4[2]);
+	
+	for(int j=0; j<HEIGHT; j++) {
+		for(int i=0; i<WIDTH; i++) {
+			glRect(
+					i*CELL_SIZE*ZOOM_SIZE,
+					j*CELL_SIZE*ZOOM_SIZE,
+					CELL_SIZE*ZOOM_SIZE,
+					CELL_SIZE*ZOOM_SIZE,
+					GAMEBOY4[0]
+			);
+			glFillRect(
+					i*CELL_SIZE*ZOOM_SIZE+GAP,
+					j*CELL_SIZE*ZOOM_SIZE+GAP,
+					CELL_SIZE*ZOOM_SIZE-GAP*2,
+					CELL_SIZE*ZOOM_SIZE-GAP*2,
+					GAMEBOY4[0]
+			);
+		}			
+	}	
 }
 
 int main(void) {
