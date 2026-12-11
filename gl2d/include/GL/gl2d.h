@@ -1,7 +1,7 @@
 #ifndef GL2D_H
 #define GL2D_H
 
-#include <glfw.h>
+#include <GL/glfw.h>
 
 /* Pack 8-bit R, G, B, A channels into a 32-bit 0xRRGGBBAA color */
 #define GL2D_RGBA(r, g, b, a) \

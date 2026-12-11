@@ -1,4 +1,4 @@
-#include "gl2d.h"
+#include <GL/gl2d.h>
 #include <math.h>
 
 #ifndef M_PI
