@@ -60,6 +60,9 @@ GLuint glLoadSpriteset(const char *filename,
                        int numframes,
                        const unsigned int *texcoords);
 
-void glSprite(int x, int y, int flipmode, const glImage *spr);
+void glSprite(const int x, const int y, const int flipmode, const glImage *spr);
+void glSpriteScale(const int x, const int y, const float scale, const int flipmode, const glImage *spr);
+void glSpriteRotate(const int x, const int y, const int angle, const int flipmode, const glImage *spr);
+void glSpriteRotateScale(const int x, const int y, const int angle, const float scale, const int flipmode, const glImage *spr);
 
 #endif /* GL2D_H */

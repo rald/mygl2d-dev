@@ -73,6 +73,89 @@ static GLuint gl2dLoadTargaTexture(const char *filename, int *outTexW, int *outT
     return texID;
 }
 
+static int gl2dCircleSegments(int r) {
+    int segments = r * 2;
+    if (segments < 24) segments = 24;
+    if (segments > 360) segments = 360;
+    return segments;
+}
+
+static void gl2dComputeUV(const glImage *spr, int flipmode,
+                          float *u0, float *v0, float *u1, float *v1) {
+    float left   = spr->u_off;
+    float top    = spr->v_off;
+    float right  = spr->u_off + spr->u_width;
+    float bottom = spr->v_off + spr->v_height;
+
+    if (flipmode & GL2D_FLIP_H) {
+        float tmp = left;
+        left = right;
+        right = tmp;
+    }
+
+    if (flipmode & GL2D_FLIP_V) {
+        float tmp = top;
+        top = bottom;
+        bottom = tmp;
+    }
+
+    *u0 = left;
+    *v0 = top;
+    *u1 = right;
+    *v1 = bottom;
+}
+
+static void gl2dDrawSpriteQuad(float x0, float y0, float x1, float y1,
+                               int flipmode, const glImage *spr) {
+    float u0, v0, u1, v1;
+
+    gl2dComputeUV(spr, flipmode, &u0, &v0, &u1, &v1);
+
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, spr->textureID);
+    glColor4ub(255, 255, 255, 255);
+
+    glBegin(GL_QUADS);
+        glTexCoord2f(u0, v0); glVertex2f(x0, y0);
+        glTexCoord2f(u1, v0); glVertex2f(x1, y0);
+        glTexCoord2f(u1, v1); glVertex2f(x1, y1);
+        glTexCoord2f(u0, v1); glVertex2f(x0, y1);
+    glEnd();
+
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glDisable(GL_TEXTURE_2D);
+}
+
+static void gl2dDrawSpriteTransformed(const int x, const int y,
+                                   const int angle, const float scale,
+                                   const int flipmode, const glImage *spr) {
+    float scaledW;
+    float scaledH;
+    float cx;
+    float cy;
+    float halfW;
+    float halfH;
+
+    if (!spr || spr->textureID == 0 || scale <= 0.0f) {
+        return;
+    }
+
+    scaledW = (float)spr->width * scale;
+    scaledH = (float)spr->height * scale;
+    cx = (float)x + scaledW * 0.5f;
+    cy = (float)y + scaledH * 0.5f;
+    halfW = scaledW * 0.5f;
+    halfH = scaledH * 0.5f;
+
+    glPushMatrix();
+    glTranslatef(cx, cy, 0.0f);
+    if (angle != 0) {
+        glRotatef((GLfloat)angle, 0.0f, 0.0f, 1.0f);
+    }
+    gl2dDrawSpriteQuad(-halfW, -halfH, halfW, halfH, flipmode, spr);
+    glPopMatrix();
+}
+
 int glScreen(int width, int height, char *title) {
     if (width <= 0 || height <= 0) {
         return 0;
@@ -176,9 +259,7 @@ void glCircle(int cx, int cy, int r, GLuint color) {
         return;
     }
 
-    segments = r * 2;
-    if (segments < 24) segments = 24;
-    if (segments > 360) segments = 360;
+    segments = gl2dCircleSegments(r);
 
     gl2dSetColor(color);
     glBegin(GL_LINE_LOOP);
@@ -198,9 +279,7 @@ void glFillCircle(int cx, int cy, int r, GLuint color) {
         return;
     }
 
-    segments = r * 2;
-    if (segments < 24) segments = 24;
-    if (segments > 360) segments = 360;
+    segments = gl2dCircleSegments(r);
 
     gl2dSetColor(color);
     glBegin(GL_TRIANGLE_FAN);
@@ -289,45 +368,30 @@ GLuint glLoadSpriteset(const char *filename,
     return texID;
 }
 
-void glSprite(int x, int y, int flipmode, const glImage *spr) {
-    float u0, v0, u1, v1;
-    int x2, y2;
-
+void glSprite(const int x, const int y, const int flipmode, const glImage *spr) {
     if (!spr || spr->textureID == 0) {
         return;
     }
 
-    u0 = spr->u_off;
-    v0 = spr->v_off;
-    u1 = spr->u_off + spr->u_width;
-    v1 = spr->v_off + spr->v_height;
+    gl2dDrawSpriteQuad((float)x,
+                       (float)y,
+                       (float)(x + spr->width),
+                       (float)(y + spr->height),
+                       flipmode,
+                       spr);
+}
 
-    if (flipmode & GL2D_FLIP_H) {
-        float tmp = u0;
-        u0 = u1;
-        u1 = tmp;
-    }
+void glSpriteScale(const int x, const int y, const float scale,
+                   const int flipmode, const glImage *spr) {
+    gl2dDrawSpriteTransformed(x, y, 0, scale, flipmode, spr);
+}
 
-    if (flipmode & GL2D_FLIP_V) {
-        float tmp = v0;
-        v0 = v1;
-        v1 = tmp;
-    }
+void glSpriteRotate(const int x, const int y, const int angle,
+                    const int flipmode, const glImage *spr) {
+    gl2dDrawSpriteTransformed(x, y, angle, 1.0f, flipmode, spr);
+}
 
-    x2 = x + spr->width;
-    y2 = y + spr->height;
-
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, spr->textureID);
-    glColor4ub(255, 255, 255, 255);
-
-    glBegin(GL_QUADS);
-        glTexCoord2f(u0, v0); glVertex2i(x,  y);
-        glTexCoord2f(u1, v0); glVertex2i(x2, y);
-        glTexCoord2f(u1, v1); glVertex2i(x2, y2);
-        glTexCoord2f(u0, v1); glVertex2i(x,  y2);
-    glEnd();
-
-    glBindTexture(GL_TEXTURE_2D, 0);
-    glDisable(GL_TEXTURE_2D);
+void glSpriteRotateScale(const int x, const int y, const int angle,
+                         const float scale, const int flipmode, const glImage *spr) {
+    gl2dDrawSpriteTransformed(x, y, angle, scale, flipmode, spr);
 }

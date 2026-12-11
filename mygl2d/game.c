@@ -72,7 +72,7 @@ int main(void) {
         glSprite(0, 0, GL2D_FLIP_NONE, &spriteFrames[spriteFrameIndex]);
 
         spriteAnimationDelay++;
-        if(spriteAnimationDelay >= 60) {
+        if(spriteAnimationDelay >= 3) {
             spriteAnimationDelay = 0;
             spriteFrameIndex = (spriteFrameIndex + 1) % 4;
         }
